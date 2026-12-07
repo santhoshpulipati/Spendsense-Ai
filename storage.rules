@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isNonAnonymousOwner(userId) {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.uid == userId;
+    }
+
+    function isValidReceiptImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Owner-isolated receipt images uploaded optionally via SmartSnap AI
+    match /users/{userId}/receipts/{fileName} {
+      allow read: if isNonAnonymousOwner(userId);
+      allow create: if isNonAnonymousOwner(userId)
+        && fileName.matches('^[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$')
+        && isValidReceiptImage();
+      allow delete: if isNonAnonymousOwner(userId);
+      allow update: if false;
+    }
+  }
+}

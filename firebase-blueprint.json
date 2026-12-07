@@ -1,0 +1,705 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile for an authenticated SpendSense AI user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address (PII, owner-only).",
+          "maxLength": 160
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "INR"],
+          "description": "Preferred ISO currency code."
+        },
+        "monthlyIncomeTarget": {
+          "type": "number",
+          "description": "Optional target monthly income benchmark."
+        },
+        "sampleSeeded": {
+          "type": "boolean",
+          "description": "Tracks whether the user explicitly seeded starter sample records."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "currency",
+        "monthlyIncomeTarget",
+        "sampleSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "User-scoped workspace preferences stored under users/{userId}/preferences/{preferenceId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "INR"],
+          "description": "Preferred display currency code."
+        },
+        "monthlyIncomeTarget": {
+          "type": "number",
+          "description": "Target monthly income benchmark for planning."
+        },
+        "defaultDatePreset": {
+          "type": "string",
+          "enum": ["this_month", "last_month", "all_time", "custom"],
+          "description": "Default dashboard reporting period preset."
+        },
+        "budgetAlertThreshold": {
+          "type": "number",
+          "description": "Percentage threshold (50-100) for approaching-limit budget warnings."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light", "system"],
+          "description": "Preferred visual color theme."
+        },
+        "dateFormat": {
+          "type": "string",
+          "enum": ["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD", "DD MMM YYYY", "MMM DD, YYYY"],
+          "description": "Preferred display date format."
+        },
+        "notifyBudgetAlerts": {
+          "type": "boolean",
+          "description": "Whether to generate in-app notifications when budgets reach warning threshold or exceed limits."
+        },
+        "notifyGoalDeadlines": {
+          "type": "boolean",
+          "description": "Whether to generate in-app notifications when savings goals approach their target date."
+        },
+        "notifyTransactionActivity": {
+          "type": "boolean",
+          "description": "Whether to generate in-app notifications when transactions are added, edited, or deleted."
+        },
+        "notifyReportReady": {
+          "type": "boolean",
+          "description": "Whether to generate in-app notifications when CSV reports or AI insights are ready."
+        },
+        "emailNotificationsEnabled": {
+          "type": "boolean",
+          "description": "Master opt-in switch for automated SpendSense email notifications via Gmail."
+        },
+        "emailWelcome": {
+          "type": "boolean",
+          "description": "Whether to send a SpendSense welcome email on registration or onboarding."
+        },
+        "emailMonthlySummary": {
+          "type": "boolean",
+          "description": "Whether to enable monthly financial summary email digests."
+        },
+        "emailBudgetWarnings": {
+          "type": "boolean",
+          "description": "Whether to send an email alert when category spending reaches the budget warning threshold."
+        },
+        "emailBudgetExceeded": {
+          "type": "boolean",
+          "description": "Whether to send an email alert when category spending exceeds the monthly budget cap."
+        },
+        "emailSecurityUpdates": {
+          "type": "boolean",
+          "description": "Whether to send email notices for account security updates and password resets."
+        },
+        "emailAccountActivity": {
+          "type": "boolean",
+          "description": "Whether to send email notifications for new account transaction and goal activity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "currency",
+        "monthlyIncomeTarget",
+        "defaultDatePreset",
+        "budgetAlertThreshold",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An income or expense ledger entry owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "Cashflow direction."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short description or merchant name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Salary",
+            "Freelance",
+            "Investments",
+            "Housing",
+            "Dining & Groceries",
+            "Transport",
+            "Utilities",
+            "Subscriptions",
+            "Healthcare",
+            "Lifestyle",
+            "Other"
+          ],
+          "description": "Transaction category."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive transaction amount."
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional user note.",
+          "maxLength": 200
+        },
+        "source": {
+          "type": "string",
+          "enum": ["Manual", "SmartSnap AI"],
+          "minLength": 6,
+          "maxLength": 16,
+          "description": "Origin of the confirmed transaction entry (Manual or SmartSnap AI)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "type",
+        "title",
+        "category",
+        "amount",
+        "date",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Monthly spending cap for an expense category.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Housing",
+            "Dining & Groceries",
+            "Transport",
+            "Utilities",
+            "Subscriptions",
+            "Healthcare",
+            "Lifestyle",
+            "Other"
+          ],
+          "description": "Expense category governed by this budget."
+        },
+        "monthlyLimit": {
+          "type": "number",
+          "description": "Positive monthly spending limit."
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Target month in YYYY-MM format.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "category",
+        "monthlyLimit",
+        "monthKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "A savings target tracked by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Goal name.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "targetAmount": {
+          "type": "number",
+          "description": "Positive target savings amount."
+        },
+        "currentAmount": {
+          "type": "number",
+          "description": "Non-negative current saved amount."
+        },
+        "monthlyContribution": {
+          "type": "number",
+          "description": "Planned monthly contribution."
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "Target completion date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"],
+          "description": "Lifecycle state of the savings goal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "targetAmount",
+        "currentAmount",
+        "monthlyContribution",
+        "targetDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Event-driven in-app notification stored privately under a user's account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "budget_approaching",
+            "budget_exceeded",
+            "goal_deadline",
+            "transaction_activity",
+            "report_ready",
+            "security_update",
+            "monthly_summary",
+            "welcome"
+          ],
+          "description": "Application event category that triggered this notification."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short notification headline.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable notification detail.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether the user has read this notification."
+        },
+        "targetRoute": {
+          "type": "string",
+          "enum": [
+            "overview",
+            "transactions",
+            "budgets",
+            "goals",
+            "reports",
+            "simulator",
+            "insights",
+            "assistant",
+            "notifications",
+            "settings"
+          ],
+          "description": "Workspace route opened when the notification is clicked."
+        },
+        "eventKey": {
+          "type": "string",
+          "description": "Deterministic or unique event identifier preventing duplicate threshold alerts.",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_:\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "type",
+        "title",
+        "message",
+        "read",
+        "targetRoute",
+        "eventKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailNotificationLog": {
+      "title": "EmailNotificationLog",
+      "description": "User-scoped audit log of SpendSense email notifications and delivery outcomes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "welcome",
+            "account_verification",
+            "password_reset_notice",
+            "monthly_summary",
+            "budget_warning",
+            "budget_exceeded",
+            "security_update",
+            "account_activity",
+            "financial_report",
+            "test_email"
+          ],
+          "description": "Email notification template event type."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["account", "security", "budget", "summary", "activity"],
+          "description": "Notification grouping category."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Email subject line.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "recipient": {
+          "type": "string",
+          "format": "email",
+          "description": "Authenticated recipient email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "failed", "skipped", "auth_required"],
+          "description": "Verified delivery status."
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether the user has reviewed this email delivery record."
+        },
+        "eventKey": {
+          "type": "string",
+          "description": "Deterministic or unique key preventing duplicate email dispatches.",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_:\\-]+$"
+        },
+        "gmailMessageId": {
+          "type": "string",
+          "description": "Optional Gmail API message ID returned on verified delivery.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "errorSummary": {
+          "type": "string",
+          "description": "Optional sanitized delivery failure summary.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "eventType",
+        "category",
+        "subject",
+        "recipient",
+        "status",
+        "read",
+        "eventKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportExportRecord": {
+      "title": "ReportExportRecord",
+      "description": "User-scoped audit history record for generated or emailed SpendSense financial reports.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportType": {
+          "type": "string",
+          "enum": ["daily", "weekly", "monthly", "yearly", "custom"],
+          "minLength": 5,
+          "maxLength": 7,
+          "description": "Reporting window preset used to generate the report."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["pdf", "xlsx", "csv", "email"],
+          "minLength": 3,
+          "maxLength": 5,
+          "description": "Export or delivery format."
+        },
+        "periodLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Human-readable report period label."
+        },
+        "startDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+          "description": "Inclusive ISO start date YYYY-MM-DD."
+        },
+        "endDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+          "description": "Inclusive ISO end date YYYY-MM-DD."
+        },
+        "typeFilter": {
+          "type": "string",
+          "enum": ["all", "income", "expense"],
+          "minLength": 3,
+          "maxLength": 7,
+          "description": "Transaction direction filter applied to the report."
+        },
+        "categoryFilterSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Concise label of selected categories."
+        },
+        "transactionCount": {
+          "type": "number",
+          "description": "Total number of matching transactions included in the report."
+        },
+        "totalIncome": {
+          "type": "number",
+          "description": "Calculated total income for the report."
+        },
+        "totalExpenses": {
+          "type": "number",
+          "description": "Calculated total expenses for the report."
+        },
+        "netBalance": {
+          "type": "number",
+          "description": "Calculated net balance (totalIncome - totalExpenses)."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Generated file name or email delivery label."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "emailed", "failed"],
+          "minLength": 6,
+          "maxLength": 9,
+          "description": "Outcome of the export or email request."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "reportType",
+        "format",
+        "periodLabel",
+        "startDate",
+        "endDate",
+        "typeFilter",
+        "categoryFilterSummary",
+        "transactionCount",
+        "totalIncome",
+        "totalExpenses",
+        "netBalance",
+        "fileName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document containing PII restricted strictly to the authenticated owner."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User-owned income and expense transactions."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "User-owned monthly category budgets."
+    },
+    "/users/{userId}/savingsGoals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User-owned savings goals."
+    },
+    "/users/{userId}/preferences/{preferenceId}": {
+      "schema": { "$ref": "#/entities/UserPreference" },
+      "description": "User-owned workspace preferences (currency, reporting defaults, alert thresholds, email opt-ins)."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User-owned event-driven in-app notifications with read/unread state."
+    },
+    "/users/{userId}/emailLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EmailNotificationLog" },
+      "description": "User-owned audit log of Gmail and Firebase Auth email notifications."
+    },
+    "/users/{userId}/reportExports/{exportId}": {
+      "schema": { "$ref": "#/entities/ReportExportRecord" },
+      "description": "User-owned download and delivery history of exported financial reports."
+    }
+  }
+}

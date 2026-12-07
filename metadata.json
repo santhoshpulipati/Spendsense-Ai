@@ -1,0 +1,6 @@
+{
+  "name": "SpendSense AI",
+  "description": "Personal finance analytics, budgeting, savings tracking, and AI-generated educational financial insights.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
